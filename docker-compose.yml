@@ -1,0 +1,27 @@
+services:
+  api:
+    build: ./backend
+    command: bash -c "rm -f tmp/pids/server.pid && bundle exec rails db:prepare && bundle exec rails db:seed && bundle exec rails s -b 0.0.0.0"
+    ports:
+      - "3100:3000"
+    volumes:
+      - ./backend:/app
+      - screenshot_storage:/app/storage/screenshots
+    environment:
+      RAILS_ENV: development
+
+  web:
+    build: ./frontend
+    ports:
+      - "3101:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:3100
+    depends_on:
+      - api
+
+volumes:
+  screenshot_storage:
